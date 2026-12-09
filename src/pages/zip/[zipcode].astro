@@ -164,7 +164,7 @@ const summaryText = findings.length > 0
           )}
 
           <div class="lead-box">
-            <strong>What About Lead?</strong> Lead is regulated separately under the <a href="https://epa.gov" target="_blank" rel="noopener noreferrer">EPA Lead and Copper Rule</a> (Action Level: <strong>15 ug/L</strong> / 15 ppb) rather than UCMR 5, because lead usually enters drinking water from household service lines and pre-1986 solder rather than the source water. Even when a utility meets federal standards, homes with older plumbing should check their utility's annual Consumer Confidence Report (CCR) or test tap water directly.
+            <strong>What About Lead?</strong> Lead is regulated separately under the <a href="https://www.epa.gov/dwreginfo/lead-and-copper-rule" target="_blank" rel="noopener noreferrer">EPA Lead and Copper Rule</a> (Action Level: <strong>15 ug/L</strong> / 15 ppb) rather than UCMR 5, because lead usually enters drinking water from household service lines and pre-1986 solder rather than the source water. Even when a utility meets federal standards, homes with older plumbing should check their utility's annual Consumer Confidence Report (CCR) or test tap water directly.
           </div>
         </section>
       );
@@ -172,7 +172,7 @@ const summaryText = findings.length > 0
     <section class="card">
       <h2>Understanding the Different PFAS &amp; UCMR 5 Compounds</h2>
       <p>
-        Under <a href="https://epa.gov" target="_blank" rel="noopener noreferrer">EPA UCMR 5</a>, utilities test for 29 PFAS chemicals plus lithium. Grouping them into <strong>3 everyday buckets</strong> shows why they behave differently in water filters:
+        Under <a href="https://www.epa.gov/dwucmr/fifth-unregulated-contaminant-monitoring-rule" target="_blank" rel="noopener noreferrer">EPA UCMR 5</a>, utilities test for 29 PFAS chemicals plus lithium. Grouping them into <strong>3 everyday buckets</strong> shows why they behave differently in water filters:
       </p>
       <ul>
         <li><strong>Legacy "Long-Chain" PFAS (PFOA, PFOS, PFHxS, PFNA, PFHpA):</strong> Older industrial compounds (6–9 carbons) from firefighting foam, stain guards, and nonstick coatings. They linger longer in the body, and both <strong>activated carbon (NSF 53)</strong> and <strong>reverse osmosis (NSF 58)</strong> trap them well.</li>
@@ -181,42 +181,38 @@ const summaryText = findings.length > 0
       </ul>
      </section>
 
-    <section class="filter-box">
-      <h2>Water Filtration Guidance for ZIP {zipcode}</h2>
-<p>{summaryText}</p>
+        <section class="filter-box">
+      <h2>How Water Treatment Technologies Work</h2>
+      <p>
+        Municipal water utilities treat drinking water to meet federal standards, though some households still use point-of-use treatment for specific contaminants. Different technologies target different chemical structures:
+      </p>
 
-            <div class="grid">
+      <div class="grid">
         <div class="item">
-          <h3>Under-Sink Reverse Osmosis (NSF/ANSI 58)</h3>
+          <h3>Reverse Osmosis (NSF/ANSI 58)</h3>
           <p>
-            {hasLithium
-              ? 'Recommended for your area: Reverse osmosis (NSF/ANSI 58) is one of the few home methods capable of reducing dissolved lithium alongside both long- and short-chain PFAS and lead.'
-              : 'Best overall protection: Certified to NSF/ANSI 58 to reduce both long-chain PFAS (PFOA/PFOS) and short-chain PFAS (such as PFBA/PFBS), as well as lead.'}
+            Uses a semi-permeable membrane under household water pressure to block dissolved ions and small molecules—making it effective at reducing both long- and short-chain PFAS, dissolved lithium, and lead.
           </p>
         </div>
 
         <div class="item">
-          <h3>Activated Carbon Pitcher (NSF/ANSI 53)</h3>
+          <h3>Activated Carbon (NSF/ANSI 53)</h3>
           <p>
-            Budget-friendly renter option: Certified to NSF/ANSI 53 to reduce long-chain PFOA, PFOS, and lead without plumbing changes (less effective on short-chain PFAS or lithium).
+            Uses porous carbon media to adsorb larger organic molecules and heavy metals. Certified NSF/ANSI 53 units reduce lead and long-chain PFAS (like PFOA and PFOS), though they are less effective on smaller short-chain PFAS and do not remove dissolved lithium.
           </p>
         </div>
 
         <div class="item">
-          <h3>In-Home Tap & Well Testing</h3>
+          <h3>Independent Water Testing</h3>
           <p>
-            Following <a href="https://cdc.gov" target="_blank" rel="noopener noreferrer">CDC Well Water Guidelines</a>, certified lab testing is recommended if you rely on a private well or live in a pre-1986 home where indoor plumbing solder can leach lead.
+            Public water reports reflect system-wide samples rather than individual household plumbing. Following <a href="https://cdc.gov" target="_blank" rel="noopener noreferrer">CDC Well Water Guidelines</a>, certified lab testing is the standard way to check private wells or older indoor pipes.
           </p>
         </div>
       </div>
 
-          
-                  <p>
-        Per <a href="https://epa.gov" target="_blank" rel="noopener noreferrer">U.S. EPA Filter Guidance</a> and <a href="https://nsf.org" target="_blank" rel="noopener noreferrer">NSF International Standards</a>, basic fridge or pitcher filters that only improve taste and odor (<strong>NSF/ANSI 42</strong>) do not remove PFAS, lithium, or lead—look for filters specifically certified under <strong>NSF/ANSI 53</strong> or <strong>58</strong> instead.
-      </p>
+            <p class="note">
+      For more information on water treatment systems, refer to <a href="https://www.nsf.org" target="_blank" rel="noopener noreferrer">NSF International</a>, an independent, non-profit organization that develops public health standards and tests water filters in accredited labs to verify they meet strict ANSI standards. You can verify specific models in the public <a href="https://info.nsf.org/certified/dwtu/" target="_blank" rel="noopener noreferrer">NSF Certified Drinking Water Treatment Units Directory</a> and read what each standard covers in the <a href="https://www.nsf.org/consumer-resources/articles/standards-water-treatment-systems" target="_blank" rel="noopener noreferrer">NSF Standards for Water Treatment Systems Guide</a>.
 
-      <p class="note">
-        Before buying any filter, verify its exact model certification in the official <a href="https://www.nsf.org/consumer-resources/articles/standards-water-treatment-systems" target="_blank" rel="noopener noreferrer">NSF Certified Drinking Water Treatment Units Directory</a> and replace cartridges on schedule.
       </p>
 
     </section>
