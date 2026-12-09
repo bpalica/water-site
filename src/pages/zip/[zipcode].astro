@@ -91,10 +91,23 @@ const summaryText = findings.length > 0
       return (
         <section class="card">
           <h2>{u.utility_name || 'Public Water System'} - {u.pwsid}</h2>
-          <p>
-            <span class={u.health_flag === 'Yes' ? 'badge warn' : 'badge ok'}>
-              {u.health_flag === 'Yes' ? 'SDWIS Health Violation Flagged' : 'No SDWIS Health Violations'}
-            </span>
+              <p>
+            {u.health_flag === 'Yes' ? (
+              <a
+                href={`https://echo.epa.gov/detailed-facility-report?fid=${u.pwsid}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="badge warn"
+                style="text-decoration: underline;"
+              >
+                SDWIS Health Violation Flagged (View EPA Report ↗)
+              </a>
+            ) : (
+              <span class="badge ok">No SDWIS Health Violations</span>
+            )}
+
+
+            
             {u.serious_violator === 'Yes' && (
               <span class="badge warn">EPA Serious Violator Status</span>
             )}

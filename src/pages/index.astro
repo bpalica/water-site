@@ -27,6 +27,9 @@ Set-Content -Path "src\pages\index.astro" -Encoding UTF8 -Value @'
       .sources { margin-top: 1.25rem; font-size: 0.88rem; color: #475569; border-top: 1px solid #e2e8f0; padding-top: 0.85rem; }
       .sources a { color: #0369a1; }
       footer { margin-top: 2.5rem; font-size: 0.85rem; color: #64748b; text-align: center; }
+       .data-card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin: 1.5rem 0; background: #f8fafc; text-align: left; }
+      .data-card h2 { margin-top: 0; font-size: 1.2rem; color: #0f172a; }
+      .note { margin-top: 0.9rem; padding: 0.75rem 1rem; background: #f1f5f9; border-left: 4px solid #64748b; font-size: 0.9rem; }
     </style>
   </head>
   <body>
@@ -52,9 +55,25 @@ Set-Content -Path "src\pages\index.astro" -Encoding UTF8 -Value @'
 
       <div class="sample-links">
         Try an example ZIP:
-        <a href="/zip/98383">98383</a> ·
+<section class="data-card">
+  <h2>Where This Data Comes From</h2>
+  <p>
+    Every report on <strong>CheckMyTapData.com</strong> is compiled directly from official public drinking water records published by the <strong>U.S. Environmental Protection Agency (EPA)</strong>:
+  </p>
+  <ul>
+    <li><strong>EPA UCMR 5 (2023–2025 Unregulated Contaminant Monitoring Rule):</strong> Nationwide laboratory test results for <strong>29 PFAS "forever chemicals"</strong> and <strong>lithium</strong> across all large and mid-sized public water systems (serving 3,300+ residents), plus a federally funded sample of 800 smaller rural utilities.</li>
+    <li><strong>EPA SDWIS (Safe Drinking Water Information System):</strong> Official federal compliance records tracking health-based Safe Drinking Water Act violations and 90th-percentile <strong>lead action level exceedances</strong> by water utility.</li>
+    <li><strong>ZIP-to-Utility Matching:</strong> Public water systems are mapped to the <strong>20,768 U.S. ZIP codes</strong> they serve so you can look up local tap water test results by neighborhood.</li>
+  </ul>
+  <p class="note">
+    <strong>Note on Private Wells:</strong> EPA public water system testing does not cover private residential wells. If your home relies on a private well, schedule independent certified lab testing.
+  </p>
+</section>
+
+        <a href="/zip/90012">90012</a> ·
         <a href="/zip/06338">06338</a> ·
-        <a href="/zip/90210">90210</a>
+        <a href="/zip/10001">10001</a>
+        <a href="/zip/80202">80202</a>
       </div>
     </section>
 
