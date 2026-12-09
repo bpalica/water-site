@@ -141,7 +141,8 @@ const summaryText = findings.length > 0
                 <ul>
                   <li><strong>Peak Level:</strong> The single highest concentration measured across all EPA monitoring samples (federal MCL compliance is based on a running annual average).</li>
                   <li><strong>Samples Detected:</strong> How many scheduled lab tests detected the chemical out of total samples collected (for example, <em>3 of 4 tests</em> means 3 quarterly samples had a measurable trace).</li>
-                  <li><strong>Units:</strong> 1 microgram per liter (ug/L) = 1 part per billion (ppb) = <strong>1,000 parts per trillion (ppt)</strong>. One ppt is roughly equal to a single drop of water in 20 Olympic-sized swimming pools.</li>
+                  <li><strong>Units:</strong> Lab results are measured in <strong>micrograms per liter (ug/L)</strong> and <strong>parts per trillion (ppt)</strong>, which show how much of a chemical is dissolved in water. One part per trillion is roughly one drop of water in 20 Olympic sized swimming pools.</li>
+
                 </ul>
               </div>
             </div>
@@ -169,11 +170,9 @@ const summaryText = findings.length > 0
 
     <section class="filter-box">
       <h2>Water Filtration Guidance for ZIP {zipcode}</h2>
-      <p>
-        {summaryText} Per <a href="https://epa.gov" target="_blank" rel="noopener noreferrer">U.S. EPA Filter Guidance</a> and <a href="https://nsf.org" target="_blank" rel="noopener noreferrer">NSF International Standards</a>, standard taste-and-odor filters (<strong>NSF/ANSI 42</strong>) do not remove PFAS, lithium, or lead.
-      </p>
+<p>{summaryText}</p>
 
-      <div class="grid">
+            <div class="grid">
         <div class="item">
           <h3>Under-Sink Reverse Osmosis (NSF/ANSI 58)</h3>
           <p>
@@ -198,13 +197,19 @@ const summaryText = findings.length > 0
         </div>
       </div>
 
-            <p class="note">
+          
+                  <p>
+        Per <a href="https://epa.gov" target="_blank" rel="noopener noreferrer">U.S. EPA Filter Guidance</a> and <a href="https://nsf.org" target="_blank" rel="noopener noreferrer">NSF International Standards</a>, basic fridge or pitcher filters that only improve taste and odor (<strong>NSF/ANSI 42</strong>) do not remove PFAS, lithium, or lead—look for filters specifically certified under <strong>NSF/ANSI 53</strong> or <strong>58</strong> instead.
+      </p>
+
+      <p class="note">
         Before buying any filter, verify its exact model certification in the official <a href="https://nsf.org" target="_blank" rel="noopener noreferrer">NSF Certified Drinking Water Treatment Units Directory</a> and replace cartridges on schedule.
       </p>
+
     </section>
 
-    <footer>
-      <strong>Disclaimer:</strong> Data compiled from public EPA UCMR 5 and SDWIS datasets for educational reference only. Always consult your utility annual Consumer Confidence Report (CCR).
+        <footer>
+      <strong>Disclaimer:</strong> Data compiled from public EPA UCMR 5 and SDWIS datasets for educational reference only. Always consult your utility annual <a href="https://sdwis.epa.gov/fylccr" target="_blank" rel="noopener noreferrer">Consumer Confidence Report (CCR)</a>.
     </footer>
   </body>
 </html>
