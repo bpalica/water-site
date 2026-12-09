@@ -24,10 +24,23 @@ const EPA_MCLS = {
   PFNA: { limit: 0.010, label: '0.010 ug/L (10.0 ppt)' },
   'HFPO-DA': { limit: 0.010, label: '0.010 ug/L (10.0 ppt)' },
 };
-
+const COMPOUNDS = {
+  PFOA: 'Perfluorooctanoic acid — Legacy long-chain PFAS (8-carbon) formerly used in nonstick and waterproof coatings; regulated at 4.0 ppt.',
+  PFOS: 'Perfluorooctanesulfonic acid — Legacy long-chain PFAS (8-carbon) formerly used in firefighting foam and stain guards; regulated at 4.0 ppt.',
+  PFHxS: 'Perfluorohexanesulfonic acid — Long-chain PFAS (6-carbon) used in firefighting foam and industrial coatings; regulated at 10.0 ppt.',
+  PFNA: 'Perfluorononanoic acid — Long-chain PFAS (9-carbon) formerly used in fluoropolymer manufacturing; regulated at 10.0 ppt.',
+  PFHpA: 'Perfluoroheptanoic acid — Long-chain PFAS (7-carbon) breakdown product from stain- and grease-proofing treatments.',
+  PFHxA: 'Perfluorohexanoic acid — Short-chain PFAS breakdown product from modern stain-resistant fabrics and food packaging.',
+  PFPeA: 'Perfluoropentanoic acid — Short-chain PFAS (5-carbon) formed when modern coatings degrade; passes quickly through carbon pitchers.',
+  PFBA: 'Perfluorobutanoic acid — Short-chain replacement PFAS (4-carbon); best removed by reverse osmosis (NSF 58).',
+  PFBS: 'Perfluorobutanesulfonic acid — Short-chain replacement for PFOS (4-carbon) used in stain repellents and cleaners.',
+  'HFPO-DA': 'GenX chemicals — Short-chain replacement processing aid for PFOA; regulated at 10.0 ppt.',
+  lithium: 'Naturally occurring alkali metal (not PFAS) monitored under EPA UCMR 5; requires reverse osmosis to remove.',
+};
 const { zipcode, utilities } = Astro.props;
 
 const detected = utilities.flatMap((u) => (u.contaminants || []).filter((c) => c.times_detected > 0));
+const detectedNames = Array.from(new Set(detected.map((c) => c.contaminant)));
 const hasPfas = detected.some((c) => c.contaminant !== 'lithium');
 const hasLithium = detected.some((c) => c.contaminant === 'lithium');
 
@@ -110,7 +123,7 @@ const summaryText = findings.length > 0
                     const exceeds = rule && c.max_detected > rule.limit;
                     return (
                       <tr>
-                        <td><strong>{c.contaminant}</strong></td>
+                        <td><strong>{c.contaminant === 'lithium' ? 'Lithium' : c.contaminant}</strong></td>
                         <td>{c.max_detected} ug/L / {ppt} ppt</td>
                         <td>
                           <span class={`badge ${!rule ? 'info' : exceeds ? 'warn' : 'ok'}`}>
@@ -142,6 +155,17 @@ const summaryText = findings.length > 0
         </section>
       );
     })}
+    <section class="card">
+      <h2>Understanding the Different PFAS &amp; UCMR 5 Compounds</h2>
+      <p>
+        Under <a href="https://epa.gov" target="_blank" rel="noopener noreferrer">EPA UCMR 5</a>, utilities test for 29 PFAS chemicals plus lithium. Grouping them into <strong>3 everyday buckets</strong> shows why they behave differently in water filters:
+      </p>
+      <ul>
+        <li><strong>Legacy "Long-Chain" PFAS (PFOA, PFOS, PFHxS, PFNA, PFHpA):</strong> Older industrial compounds (6–9 carbons) from firefighting foam, stain guards, and nonstick coatings. They linger longer in the body, and both <strong>activated carbon (NSF 53)</strong> and <strong>reverse osmosis (NSF 58)</strong> trap them well.</li>
+        <li><strong>Newer "Short-Chain" Replacement PFAS (PFBA, PFBS, PFPeA, PFHxA, HFPO-DA / GenX):</strong> Smaller 4–5 carbon replacement chemicals that pass through standard carbon pitchers faster; <strong>reverse osmosis (NSF 58)</strong> is much more effective at removing them.</li>
+        <li><strong>Lithium:</strong> A naturally occurring alkali metal (not PFAS) included in the same EPA testing round. Carbon pitchers do not remove dissolved lithium; <strong>reverse osmosis</strong> is required.</li>
+      </ul>
+     </section>
 
     <section class="filter-box">
       <h2>Water Filtration Guidance for ZIP {zipcode}</h2>
