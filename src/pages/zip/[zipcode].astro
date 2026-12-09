@@ -1,0 +1,186 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+
+export async function getStaticPaths() {
+  const filePath = path.resolve('./src/data/water_by_zip_nested.json');
+  const rawData = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+
+  const byZip = new Map();
+  for (const row of rawData) {
+    if (!row.zipcode) continue;
+    if (!byZip.has(row.zipcode)) byZip.set(row.zipcode, []);
+    byZip.get(row.zipcode).push(row);
+  }
+  return Array.from(byZip.entries()).map(([zipcode, utilities]) => ({
+    params: { zipcode },
+    props: { zipcode, utilities },
+  }));
+}
+const EPA_MCLS = {
+  PFOA: { limit: 0.004, label: '0.004 ug/L (4.0 ppt)' },
+  PFOS: { limit: 0.004, label: '0.004 ug/L (4.0 ppt)' },
+  PFHxS: { limit: 0.010, label: '0.010 ug/L (10.0 ppt)' },
+  PFNA: { limit: 0.010, label: '0.010 ug/L (10.0 ppt)' },
+  'HFPO-DA': { limit: 0.010, label: '0.010 ug/L (10.0 ppt)' },
+};
+
+const { zipcode, utilities } = Astro.props;
+
+const detected = utilities.flatMap((u) => (u.contaminants || []).filter((c) => c.times_detected > 0));
+const hasPfas = detected.some((c) => c.contaminant !== 'lithium');
+const hasLithium = detected.some((c) => c.contaminant === 'lithium');
+
+const findings = [];
+if (hasPfas) findings.push('PFAS forever chemicals');
+if (hasLithium) findings.push('lithium');
+const summaryText = findings.length > 0
+  ? `Based on UCMR 5 detections in ${zipcode} (${findings.join(' and ')}), here is how home treatment options compare:`
+  : `No UCMR 5 PFAS or lithium detections above minimum reporting levels were recorded in ${zipcode}. If you want extra protection for taste or indoor lead plumbing, here are your standard options:`;
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Tap Water Quality & PFAS Report: ZIP {zipcode}</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 850px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #1e293b; }
+      .card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem; background: #f8fafc; }
+      .filter-box { border: 2px solid #0284c7; border-radius: 8px; padding: 1.25rem; margin: 1.5rem 0; background: #f0f9ff; }
+      .filter-box a, .lead-box a { color: #0369a1; font-weight: 600; }
+      .badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 5px; font-size: 0.85rem; font-weight: 600; margin-right: 0.4rem; margin-bottom: 0.3rem; }
+      .ok { background: #dcfce7; color: #166534; }
+      .warn { background: #fee2e2; color: #991b1b; }
+      .info { background: #e0f2fe; color: #075985; }
+      table { width: 100%; border-collapse: collapse; margin-top: 1rem; background: white; font-size: 0.95rem; }
+      th, td { text-align: left; padding: 0.6rem; border-bottom: 1px solid #e2e8f0; }
+      th { background: #f1f5f9; }
+      .note { margin-top: 0.9rem; padding: 0.85rem 1rem; background: #f1f5f9; border-left: 4px solid #64748b; font-size: 0.9rem; }
+      .note ul { margin: 0.4rem 0 0 0; padding-left: 1.2rem; }
+      .note li { margin-bottom: 0.35rem; }
+      .lead-box { margin-top: 1rem; padding: 0.9rem 1rem; background: #fffbeb; border-left: 4px solid #d97706; border-radius: 4px; font-size: 0.92rem; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin-top: 1rem; }
+      .item { background: white; border: 1px solid #bae6fd; border-radius: 8px; padding: 1rem; }
+      .item h3 { margin: 0 0 0.4rem 0; font-size: 1.05rem; color: #0f172a; }
+      .item p { margin: 0; font-size: 0.93rem; }
+      footer { margin-top: 2rem; font-size: 0.85rem; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 1rem; }
+    </style>
+  </head>
+  <body>
+    <a href="/">← Back to ZIP Search</a>
+    <h1>Tap Water Quality & PFAS Report: ZIP {zipcode}</h1>
+
+    {utilities.map((u) => {
+      const allCompounds = u.contaminants || [];
+      const list = allCompounds.filter((c) => c.times_detected > 0);
+      const nonDetectCount = allCompounds.length - list.length;
+      const sourceLabel = u.gw_sw_code === 'SW' ? 'Surface Water' : u.gw_sw_code === 'GW' ? 'Groundwater' : 'Public Water Supply';
+      return (
+        <section class="card">
+          <h2>{u.utility_name || 'Public Water System'} - {u.pwsid}</h2>
+          <p>
+            <span class={u.health_flag === 'Yes' ? 'badge warn' : 'badge ok'}>
+              {u.health_flag === 'Yes' ? 'SDWIS Health Violation Flagged' : 'No SDWIS Health Violations'}
+            </span>
+            {u.serious_violator === 'Yes' && (
+              <span class="badge warn">EPA Serious Violator Status</span>
+            )}
+            <span class="badge info">Source: {sourceLabel}</span>
+          </p>
+
+          <p>
+            <strong>UCMR 5 Monitoring Summary:</strong> {list.length} compound(s) detected and {nonDetectCount} tested compound(s) below minimum reporting levels ({allCompounds.length} total monitored).
+          </p>
+
+          {list.length > 0 ? (
+            <div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Contaminant</th>
+                    <th>Peak Level</th>
+                    <th>EPA Standard</th>
+                    <th>Samples Detected</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.map((c) => {
+                    const rule = EPA_MCLS[c.contaminant];
+                    const ppt = Number((c.max_detected * 1000).toFixed(2));
+                    const exceeds = rule && c.max_detected > rule.limit;
+                    return (
+                      <tr>
+                        <td><strong>{c.contaminant}</strong></td>
+                        <td>{c.max_detected} ug/L / {ppt} ppt</td>
+                        <td>
+                          <span class={`badge ${!rule ? 'info' : exceeds ? 'warn' : 'ok'}`}>
+                            {!rule ? 'Monitored (No Federal MCL)' : exceeds ? `Exceeds ${rule.label}` : `Below ${rule.label}`}
+                          </span>
+                        </td>
+                        <td>{c.times_detected} of {c.total_samples} tests</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              <div class="note">
+                <strong>How to Read These Results:</strong>
+                <ul>
+                  <li><strong>Peak Level:</strong> The single highest concentration measured across all EPA monitoring samples (federal MCL compliance is based on a running annual average).</li>
+                  <li><strong>Samples Detected:</strong> How many scheduled lab tests detected the chemical out of total samples collected (for example, <em>3 of 4 tests</em> means 3 quarterly samples had a measurable trace).</li>
+                  <li><strong>Units:</strong> 1 microgram per liter (ug/L) = 1 part per billion (ppb) = <strong>1,000 parts per trillion (ppt)</strong>. One ppt is roughly equal to a single drop of water in 20 Olympic-sized swimming pools.</li>
+                </ul>
+              </div>
+            </div>
+          ) : (
+            <p>All {allCompounds.length} monitored UCMR 5 PFAS and lithium compounds tested below minimum reporting levels.</p>
+          )}
+
+          <div class="lead-box">
+            <strong>What About Lead?</strong> Lead is regulated separately under the <a href="https://epa.gov" target="_blank" rel="noopener noreferrer">EPA Lead and Copper Rule</a> (Action Level: <strong>15 ug/L</strong> / 15 ppb) rather than UCMR 5, because lead usually enters drinking water from household service lines and pre-1986 solder rather than the source water. Even when a utility meets federal standards, homes with older plumbing should check their utility's annual Consumer Confidence Report (CCR) or test tap water directly.
+          </div>
+        </section>
+      );
+    })}
+
+    <section class="filter-box">
+      <h2>Water Filtration Guidance for ZIP {zipcode}</h2>
+      <p>
+        {summaryText} Per <a href="https://epa.gov" target="_blank" rel="noopener noreferrer">U.S. EPA Filter Guidance</a> and <a href="https://nsf.org" target="_blank" rel="noopener noreferrer">NSF International Standards</a>, standard taste-and-odor filters (<strong>NSF/ANSI 42</strong>) do not remove PFAS, lithium, or lead.
+      </p>
+
+      <div class="grid">
+        <div class="item">
+          <h3>Under-Sink Reverse Osmosis (NSF/ANSI 58)</h3>
+          <p>
+            {hasLithium
+              ? 'Recommended for your area: Reverse osmosis (NSF/ANSI 58) is one of the few home methods capable of reducing dissolved lithium alongside both long- and short-chain PFAS and lead.'
+              : 'Best overall protection: Certified to NSF/ANSI 58 to reduce both long-chain PFAS (PFOA/PFOS) and short-chain PFAS (such as PFBA/PFBS), as well as lead.'}
+          </p>
+        </div>
+
+        <div class="item">
+          <h3>Activated Carbon Pitcher (NSF/ANSI 53)</h3>
+          <p>
+            Budget-friendly renter option: Certified to NSF/ANSI 53 to reduce long-chain PFOA, PFOS, and lead without plumbing changes (less effective on short-chain PFAS or lithium).
+          </p>
+        </div>
+
+        <div class="item">
+          <h3>In-Home Tap & Well Testing</h3>
+          <p>
+            Following <a href="https://cdc.gov" target="_blank" rel="noopener noreferrer">CDC Well Water Guidelines</a>, certified lab testing is recommended if you rely on a private well or live in a pre-1986 home where indoor plumbing solder can leach lead.
+          </p>
+        </div>
+      </div>
+
+            <p class="note">
+        Before buying any filter, verify its exact model certification in the official <a href="https://nsf.org" target="_blank" rel="noopener noreferrer">NSF Certified Drinking Water Treatment Units Directory</a> and replace cartridges on schedule.
+      </p>
+    </section>
+
+    <footer>
+      <strong>Disclaimer:</strong> Data compiled from public EPA UCMR 5 and SDWIS datasets for educational reference only. Always consult your utility annual Consumer Confidence Report (CCR).
+    </footer>
+  </body>
+</html>

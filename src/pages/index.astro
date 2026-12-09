@@ -1,0 +1,114 @@
+Set-Content -Path "src\pages\index.astro" -Encoding UTF8 -Value @'
+---
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Tap Water Quality & PFAS Lookup by ZIP Code</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 820px; margin: 2.5rem auto; padding: 0 1.25rem; line-height: 1.65; color: #1e293b; }
+      .hero { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 2rem; text-align: center; margin-bottom: 2.5rem; }
+      .hero h1 { margin-top: 0; color: #0f172a; font-size: 1.9rem; }
+      .hero p { color: #334155; max-width: 600px; margin: 0 auto 1.5rem auto; }
+      .search-form { display: flex; justify-content: center; gap: 0.6rem; flex-wrap: wrap; }
+      input[type="text"] { padding: 0.75rem 1rem; font-size: 1.1rem; border: 2px solid #94a3b8; border-radius: 8px; width: 220px; text-align: center; letter-spacing: 0.05em; }
+      input[type="text"]:focus { outline: none; border-color: #0284c7; }
+      button { padding: 0.75rem 1.4rem; font-size: 1.05rem; font-weight: 600; background: #0284c7; color: white; border: none; border-radius: 8px; cursor: pointer; }
+      button:hover { background: #0369a1; }
+      .error-msg { color: #b91c1c; font-size: 0.9rem; margin-top: 0.6rem; display: none; }
+      .sample-links { margin-top: 1rem; font-size: 0.9rem; color: #475569; }
+      .sample-links a { color: #0369a1; font-weight: 600; margin: 0 0.35rem; }
+      .explainer { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.75rem; }
+      .explainer h2 { margin-top: 0; color: #0f172a; }
+      .explainer h3 { margin-top: 1.35rem; margin-bottom: 0.4rem; color: #1e293b; font-size: 1.15rem; }
+      .explainer ul { padding-left: 1.25rem; }
+      .explainer li { margin-bottom: 0.5rem; }
+      .sources { margin-top: 1.25rem; font-size: 0.88rem; color: #475569; border-top: 1px solid #e2e8f0; padding-top: 0.85rem; }
+      .sources a { color: #0369a1; }
+      footer { margin-top: 2.5rem; font-size: 0.85rem; color: #64748b; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <section class="hero">
+      <h1>Check Your Tap Water & PFAS Test Results</h1>
+      <p>
+        Search 20,768 U.S. ZIP codes using official EPA UCMR 5 and SDWIS public water system data.
+      </p>
+
+      <form id="zip-form" class="search-form">
+        <input
+          type="text"
+          id="zip-input"
+          placeholder="Enter 5-digit ZIP"
+          maxlength="5"
+          inputmode="numeric"
+          pattern="[0-9]{5}"
+          required
+        />
+        <button type="submit">Check Water Report</button>
+      </form>
+      <p id="zip-error" class="error-msg">Please enter a valid 5-digit U.S. ZIP code.</p>
+
+      <div class="sample-links">
+        Try an example ZIP:
+        <a href="/zip/98383">98383</a> ·
+        <a href="/zip/06338">06338</a> ·
+        <a href="/zip/90210">90210</a>
+      </div>
+    </section>
+
+    <section class="explainer">
+      <h2>What Are PFAS and PFOS? (In Plain English)</h2>
+      <p>
+        <strong>PFAS</strong> (per- and polyfluoroalkyl substances) are a large group of human-made chemicals used since the 1940s to make everyday products resistant to water, grease, heat, and stains—such as nonstick cookware, waterproof outdoor gear, stain-resistant carpets, and food packaging. Because their chemical bonds break down very slowly in nature, they are often nicknamed <strong>"forever chemicals."</strong>
+      </p>
+      <p>
+        <strong>PFOS</strong> (perfluorooctanesulfonic acid) and <strong>PFOA</strong> (perfluorooctanoic acid) are two of the most widely studied individual chemicals within the larger PFAS family. Although U.S. manufacturers largely phased out producing PFOS and PFOA years ago, trace amounts can still show up in soil and water supplies because of how long they persist.
+      </p>
+
+      <h3>Why Do They Show Up in Water Reports Now?</h3>
+      <p>
+        Seeing a detection on a modern water report does <strong>not</strong> necessarily mean your water suddenly changed. Between 2023 and 2025, the U.S. EPA ran a nationwide testing program (<strong>UCMR 5</strong>) using advanced lab methods capable of detecting PFAS down to <strong>parts per trillion (ppt)</strong>—roughly the equivalent of a single drop of water in 20 Olympic-sized swimming pools. Many utilities are simply reporting trace levels that older tests could not measure.
+      </p>
+
+      <h3>What Can You Do With Your Results?</h3>
+      <ul>
+        <li>
+          <strong>Check the numbers in context:</strong> A detection above a lab minimum reporting level is often still below federal drinking water standards (Maximum Contaminant Levels).
+        </li>
+        <li>
+          <strong>Understand your options:</strong> Because PFAS exposure builds up gradually over many years—not from a single glass of water—you have plenty of time to review your local utility annual water quality report or add an <strong>NSF/ANSI 53 or 58 certified water filter</strong> if you want extra peace of mind.
+        </li>
+      </ul>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://epa.gov" target="_blank" rel="noopener noreferrer">U.S. EPA PFAS Explained</a> and
+        <a href="https://cdc.gov" target="_blank" rel="noopener noreferrer">ATSDR PFAS & Your Health</a>.
+      </div>
+    </section>
+
+    <footer>
+      Data sourced from public U.S. EPA UCMR 5 and SDWIS databases for educational reference. Private wells are not included in municipal utility datasets.
+    </footer>
+
+    <script>
+      const form = document.getElementById('zip-form');
+      const input = document.getElementById('zip-input');
+      const errorMsg = document.getElementById('zip-error');
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const zip = input.value.trim();
+        if (/^\d{5}$/.test(zip)) {
+          errorMsg.style.display = 'none';
+          window.location.href = `/zip/${zip}`;
+        } else {
+          errorMsg.style.display = 'block';
+        }
+      });
+    </script>
+  </body>
+</html>
+'@
