@@ -1,8 +1,10 @@
 ---
 import fs from 'node:fs';
 import path from 'node:path';
+import zipcodes from 'zipcodes';
 
 export async function getStaticPaths() {
+
   const filePath = path.resolve('./src/data/water_by_zip_nested.json');
   const rawData = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
 
@@ -12,11 +14,17 @@ export async function getStaticPaths() {
     if (!byZip.has(row.zipcode)) byZip.set(row.zipcode, []);
     byZip.get(row.zipcode).push(row);
   }
-  return Array.from(byZip.entries()).map(([zipcode, utilities]) => ({
-    params: { zipcode },
-    props: { zipcode, utilities },
-  }));
+   return Array.from(byZip.entries()).map(([zipcode, utilities]) => {
+    const geo = zipcodes.lookup(zipcode);
+    const cityState = geo ? `${geo.city}, ${geo.state}` : null;
+    return {
+      params: { zipcode },
+      props: { zipcode, utilities, cityState },
+    };
+  });
+
 }
+
 const EPA_MCLS = {
   PFOA: { limit: 0.004, label: '0.004 ug/L (4.0 ppt)' },
   PFOS: { limit: 0.004, label: '0.004 ug/L (4.0 ppt)' },
@@ -24,6 +32,56 @@ const EPA_MCLS = {
   PFNA: { limit: 0.010, label: '0.010 ug/L (10.0 ppt)' },
   'HFPO-DA': { limit: 0.010, label: '0.010 ug/L (10.0 ppt)' },
 };
+
+const EPA_BENCHMARKS = {
+  lithium: 'EPA Health Ref: 10 ug/L',
+  PFBA: 'EPA Screening: 6 ug/L',
+  PFHxA: 'EPA Screening: 3 ug/L',
+  PFBS: 'EPA Health Ref: 0.4 ug/L',
+};
+
+const CHEMICAL_GROUPS = {
+  // Long-Chain PFAS (6+ perfluorinated carbons for PFSAs, 7+ for PFCAs)
+  PFOA: { group: 'Long-chain PFAS', order: 1 },
+  PFOS: { group: 'Long-chain PFAS', order: 1 },
+  PFHxS: { group: 'Long-chain PFAS', order: 1 },
+  PFNA: { group: 'Long-chain PFAS', order: 1 },
+  PFHpA: { group: 'Long-chain PFAS', order: 1 },
+  PFDA: { group: 'Long-chain PFAS', order: 1 },
+  PFUnA: { group: 'Long-chain PFAS', order: 1 },
+  PFDoA: { group: 'Long-chain PFAS', order: 1 },
+  PFHpS: { group: 'Long-chain PFAS', order: 1 },
+  PFNS: { group: 'Long-chain PFAS', order: 1 },
+  PFDS: { group: 'Long-chain PFAS', order: 1 },
+  '9Cl-PF3ONS': { group: 'Long-chain PFAS', order: 1 },
+  '11Cl-PF3OUdS': { group: 'Long-chain PFAS', order: 1 },
+  '8:2 FTS': { group: 'Long-chain PFAS', order: 1 },
+  '6:2 FTS': { group: 'Long-chain PFAS', order: 1 },
+  NEtFOSAA: { group: 'Long-chain PFAS', order: 1 },
+  NMeFOSAA: { group: 'Long-chain PFAS', order: 1 },
+
+  // Short-Chain PFAS
+  PFBA: { group: 'Short-chain PFAS', order: 2 },
+  PFPeA: { group: 'Short-chain PFAS', order: 2 },
+  PFHxA: { group: 'Short-chain PFAS', order: 2 },
+  PFBS: { group: 'Short-chain PFAS', order: 2 },
+  PFPeS: { group: 'Short-chain PFAS', order: 2 },
+  'HFPO-DA': { group: 'Short-chain PFAS', order: 2 },
+  ADONA: { group: 'Short-chain PFAS', order: 2 },
+  '4:2 FTS': { group: 'Short-chain PFAS', order: 2 },
+  PFMBA: { group: 'Short-chain PFAS', order: 2 },
+  PFMPA: { group: 'Short-chain PFAS', order: 2 },
+  NFDHA: { group: 'Short-chain PFAS', order: 2 },
+  PFEESA: { group: 'Short-chain PFAS', order: 2 },
+
+  // Dissolved Metal
+  lithium: { group: 'Dissolved metal', order: 3 },
+};
+
+ 
+
+const fmt = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 4 });
+
 const COMPOUNDS = {
   PFOA: 'Perfluorooctanoic acid — Legacy long-chain PFAS (8-carbon) formerly used in nonstick and waterproof coatings; regulated at 4.0 ppt.',
   PFOS: 'Perfluorooctanesulfonic acid — Legacy long-chain PFAS (8-carbon) formerly used in firefighting foam and stain guards; regulated at 4.0 ppt.',
@@ -37,7 +95,9 @@ const COMPOUNDS = {
   'HFPO-DA': 'GenX chemicals — Short-chain replacement processing aid for PFOA; regulated at 10.0 ppt.',
   lithium: 'Naturally occurring alkali metal (not PFAS) monitored under EPA UCMR 5; requires reverse osmosis to remove.',
 };
-const { zipcode, utilities } = Astro.props;
+const { zipcode, utilities, cityState } = Astro.props;
+const locationLabel = cityState ? `${cityState} (${zipcode})` : `ZIP ${zipcode}`;
+
 
 const detected = utilities.flatMap((u) => (u.contaminants || []).filter((c) => c.times_detected > 0));
 const detectedNames = Array.from(new Set(detected.map((c) => c.contaminant)));
@@ -55,19 +115,27 @@ const summaryText = findings.length > 0
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>Tap Water Quality & PFAS Report: ZIP {zipcode}</title>
+<title>Tap Water Quality & PFAS Report: {locationLabel}</title>
     <style>
       body { font-family: system-ui, sans-serif; max-width: 850px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #1e293b; }
-      .card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem; background: #f8fafc; }
+      .card { border: 2px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem; background: #f8fafc; }
       .filter-box { border: 2px solid #0284c7; border-radius: 8px; padding: 1.25rem; margin: 1.5rem 0; background: #f0f9ff; }
       .filter-box a, .lead-box a { color: #0369a1; font-weight: 600; }
-      .badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 5px; font-size: 0.85rem; font-weight: 600; margin-right: 0.4rem; margin-bottom: 0.3rem; }
+      .badge { display: inline-block; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; margin-right: 0.4rem; margin-bottom: 0.3rem; white-space: nowrap; }
       .ok { background: #dcfce7; color: #166534; }
       .warn { background: #fee2e2; color: #991b1b; }
       .info { background: #e0f2fe; color: #075985; }
-      table { width: 100%; border-collapse: collapse; margin-top: 1rem; background: white; font-size: 0.95rem; }
-      th, td { text-align: left; padding: 0.6rem; border-bottom: 1px solid #e2e8f0; }
-      th { background: #f1f5f9; }
+      .muted-pill { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.8rem; font-weight: 500; background: #f1f5f9; color: #64748b; white-space: nowrap; }
+      table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 1rem; background: white; font-size: 0.9rem; border: 2px solid #94a3b8; border-radius: 8px; overflow: hidden; }
+      th, td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid #e2e8f0; vertical-align: middle; font-variant-numeric: tabular-nums; }
+      th { background: #f1f5f9; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; color: #475569; }
+      tbody tr:nth-child(even) { background: #f8fafc; }
+      tbody tr:hover { background: #f1f5f9; }
+      .num { text-align: right; white-space: nowrap; }
+      .sub { display: block; font-size: 0.78rem; color: #64748b; }
+
+      td { vertical-align: middle; }
+
       .note { margin-top: 0.9rem; padding: 0.85rem 1rem; background: #f1f5f9; border-left: 4px solid #64748b; font-size: 0.9rem; }
       .note ul { margin: 0.4rem 0 0 0; padding-left: 1.2rem; }
       .note li { margin-bottom: 0.35rem; }
@@ -81,13 +149,28 @@ const summaryText = findings.length > 0
   </head>
   <body>
     <a href="/">← Back to ZIP Search</a>
-    <h1>Tap Water Quality & PFAS Report: ZIP {zipcode}</h1>
+<h1>Tap Water Quality & PFAS Report: {locationLabel}</h1>
 
     {utilities.map((u) => {
       const allCompounds = u.contaminants || [];
-      const list = allCompounds.filter((c) => c.times_detected > 0);
-      const nonDetectCount = allCompounds.length - list.length;
-      const sourceLabel = u.gw_sw_code === 'SW' ? 'Surface Water' : u.gw_sw_code === 'GW' ? 'Groundwater' : 'Public Water Supply';
+const list = allCompounds
+  .filter((c) => c.times_detected > 0)
+  .sort((a, b) => {
+    const orderA = CHEMICAL_GROUPS[a.contaminant]?.order ?? 9;
+    const orderB = CHEMICAL_GROUPS[b.contaminant]?.order ?? 9;
+    if (orderA !== orderB) return orderA - orderB;
+    return a.contaminant.localeCompare(b.contaminant);
+  });
+const totalMonitored = u.total_monitored ?? allCompounds.length;
+const nonDetectCount = totalMonitored - list.length;
+const latestSample = u.latest_sample && u.latest_sample !== 'NA' && u.latest_sample !== '-Inf' ? u.latest_sample : null;
+  .map((c) => c.latest_sample)
+  .filter((d) => d && d !== 'NA' && d !== '-Inf')
+  .sort()
+  .at(-1);
+const curViol = u.sdwa_contaminants_in_cur_viol && !u.sdwa_contaminants_in_cur_viol.includes('Not applicable') ? u.sdwa_contaminants_in_cur_viol : null;
+const pastViol = u.sdwa_contaminants_in_viol_3yr && !u.sdwa_contaminants_in_viol_3yr.includes('Not applicable') ? u.sdwa_contaminants_in_viol_3yr : null;
+
       return (
         <section class="card">
           <h2>{u.utility_name || 'Public Water System'} - {u.pwsid}</h2>
@@ -112,47 +195,93 @@ const summaryText = findings.length > 0
               <span class="badge warn">EPA Serious Violator Status</span>
             )}
             <span class="badge info">Source: {sourceLabel}</span>
+            {latestSample && (
+  <span class="badge info">Latest Sample: {latestSample}</span>
+)}
+
           </p>
 
           <p>
-            <strong>UCMR 5 Monitoring Summary:</strong> {list.length} compound(s) detected and {nonDetectCount} tested compound(s) below minimum reporting levels ({allCompounds.length} total monitored).
+          {(curViol || pastViol) && (
+  <div class="note" style="border-left-color: #dc2626; background: #fef2f2; margin-bottom: 0.75rem;">
+    {curViol && <div><strong>Current SDWA Violation(s):</strong> {curViol}</div>}
+    {pastViol && <div><strong>3-Year SDWA Violation History:</strong> {pastViol}</div>}
+  </div>
+)}
+
+<strong>UCMR 5 Monitoring Summary:</strong> {list.length} compound(s) detected and {nonDetectCount} tested compound(s) below minimum reporting levels ({totalMonitored} total monitored).
           </p>
 
           {list.length > 0 ? (
             <div>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Contaminant</th>
-                    <th>Peak Level</th>
-                    <th>EPA Standard</th>
-                    <th>Samples Detected</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {list.map((c) => {
-                    const rule = EPA_MCLS[c.contaminant];
-                    const ppt = Number((c.max_detected * 1000).toFixed(2));
-                    const exceeds = rule && c.max_detected > rule.limit;
-                    return (
-                      <tr>
-                        <td><strong>{c.contaminant === 'lithium' ? 'Lithium' : c.contaminant}</strong></td>
-                        <td>{c.max_detected} ug/L / {ppt} ppt</td>
-                        <td>
-                          <span class={`badge ${!rule ? 'info' : exceeds ? 'warn' : 'ok'}`}>
-                            {!rule ? 'Monitored (No Federal MCL)' : exceeds ? `Exceeds ${rule.label}` : `Below ${rule.label}`}
-                          </span>
-                        </td>
-                        <td>{c.times_detected} of {c.total_samples} tests</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+<table>
+  <thead>
+    <tr>
+      <th>Contaminant</th>
+      <th class="num">Average Detected</th>
+      <th class="num">Peak Level</th>
+      <th>EPA Limit / Benchmark</th>
+      <th class="num">Samples Detected</th>
+    </tr>
+  </thead>
+  <tbody>
+  {list.map((c) => {
+  const rule = EPA_MCLS[c.contaminant];
+  const bench = EPA_BENCHMARKS[c.contaminant];
+  const meta = CHEMICAL_GROUPS[c.contaminant];
+  const avg = c.mean_detected ?? c.max_detected;
+  const avgPpt = fmt(Number((avg * 1000).toFixed(2)));
+  const peakPpt = fmt(Number((c.max_detected * 1000).toFixed(2)));
+  const pct = c.total_samples > 0 ? Math.round((c.times_detected / c.total_samples) * 100) : 0;
+  const exceedsRule = rule && c.max_detected > rule.limit;
+  return (
+    <tr>
+      <td>
+        <strong>{c.contaminant === 'lithium' ? 'Lithium' : c.contaminant}</strong>
+        {meta && <span class="sub">{meta.group}</span>}
+      </td>
+      <td class="num">
+
+            {c.times_detected > 1 ? (
+              <>
+                {fmt(avg)} ug/L
+                <span class="sub">{avgPpt} ppt</span>
+              </>
+            ) : (
+              <span class="muted-pill">Single Sample</span>
+            )}
+          </td>
+          <td class="num">
+            <strong>{fmt(c.max_detected)} ug/L</strong>
+            <span class="sub">{peakPpt} ppt</span>
+          </td>
+          <td>
+            {rule ? (
+              <span class={`badge ${exceedsRule ? 'warn' : 'ok'}`}>
+                {exceedsRule ? `Exceeds ${rule.label}` : `Below ${rule.label}`}
+              </span>
+            ) : bench ? (
+              <span class="badge info">{bench}</span>
+            ) : (
+              <span class="badge info">Monitored (No Federal MCL)</span>
+            )}
+          </td>
+          <td class="num">
+            {c.times_detected} of {c.total_samples}
+            <span class="sub">{pct}% of tests</span>
+          </td>
+        </tr>
+      );
+    })}
+  </tbody>
+</table>
+
+
+
               <div class="note">
                 <strong>How to Read These Results:</strong>
                 <ul>
-                  <li><strong>Peak Level:</strong> The single highest concentration measured across all EPA monitoring samples (federal MCL compliance is based on a running annual average).</li>
+                  <li><strong>Average vs. Peak Level:</strong> Only samples at or above the EPA Minimum Reporting Level (MRL) are counted. <em>Average Detected</em> shows the mean across positive tests, while <em>Peak Level</em> shows the single highest reading (federal MCL compliance is based on a running annual average).</li>
                   <li><strong>Samples Detected:</strong> How many scheduled lab tests detected the chemical out of total samples collected (for example, <em>3 of 4 tests</em> means 3 quarterly samples had a measurable trace).</li>
                   <li><strong>Units:</strong> Lab results are measured in <strong>micrograms per liter (ug/L)</strong> and <strong>parts per trillion (ppt)</strong>, which show how much of a chemical is dissolved in water. One part per trillion is roughly one drop of water in 20 Olympic sized swimming pools.</li>
 

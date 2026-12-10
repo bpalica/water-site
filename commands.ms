@@ -4,7 +4,7 @@
 npm run dev
 
 ## 2. Push Updates Live to Vercel (Save all files first!)
-git add . ; git commit -m "Update website" ; git push
+git add . ; git commit -m "Update data and table" ; git push
 
 ## 3. Useful Website Links
 - Live Site: https://www.checkmytapdata.com
