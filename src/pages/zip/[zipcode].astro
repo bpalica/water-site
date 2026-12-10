@@ -161,13 +161,12 @@ const list = allCompounds
     if (orderA !== orderB) return orderA - orderB;
     return a.contaminant.localeCompare(b.contaminant);
   });
+  const sourceLabel = u.gw_sw_code === 'SW' ? 'Surface Water' : u.gw_sw_code === 'GW' ? 'Groundwater' : 'Public Water Supply';
+
 const totalMonitored = u.total_monitored ?? allCompounds.length;
 const nonDetectCount = totalMonitored - list.length;
 const latestSample = u.latest_sample && u.latest_sample !== 'NA' && u.latest_sample !== '-Inf' ? u.latest_sample : null;
-  .map((c) => c.latest_sample)
-  .filter((d) => d && d !== 'NA' && d !== '-Inf')
-  .sort()
-  .at(-1);
+  
 const curViol = u.sdwa_contaminants_in_cur_viol && !u.sdwa_contaminants_in_cur_viol.includes('Not applicable') ? u.sdwa_contaminants_in_cur_viol : null;
 const pastViol = u.sdwa_contaminants_in_viol_3yr && !u.sdwa_contaminants_in_viol_3yr.includes('Not applicable') ? u.sdwa_contaminants_in_viol_3yr : null;
 
